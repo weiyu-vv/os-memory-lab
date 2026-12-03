@@ -36,5 +36,111 @@ export function freeBlocks(blocks) {
  * @returns {InvariantReport}
  */
 export function checkInvariants(state) {
-  throw new Error('TODO(成员一): checkInvariants 未实现，见 docs/spec.md 第 6 节');
+  const violations = [];
+  const blocks = Array.isArray(state?.blocks) ? state.blocks : [];
+  const size = state?.size;
+
+  if (!Number.isInteger(size) || size <= 0) {
+    violations.push({ rule: 'I2', at: 0, detail: `总容量非法：${size}` });
+  }
+  if (blocks.length === 0) {
+    violations.push({ rule: 'I1', at: 0, detail: '没有任何块，地址空间未被铺满' });
+    return { ok: false, violations };
+  }
+
+  // I1：首块从 0 开始
+  if (blocks[0].start !== 0) {
+    violations.push({ rule: 'I1', at: 0, detail: `首块起点是 ${blocks[0].start}，应为 0` });
+  }
+
+  for (let i = 0; i < blocks.length; i += 1) {
+    const b = blocks[i];
+    if (!Number.isInteger(b.start) || b.start < 0) {
+      violations.push({ rule: 'I1', at: b.start, detail: `块起点非法：${b.start}` });
+    }
+    if (!Number.isInteger(b.size) || b.size <= 0) {
+      violations.push({ rule: 'I1', at: b.start, detail: `块长度非法：${b.size}` });
+    }
+
+    if (i > 0) {
+      const prev = blocks[i - 1];
+      const prevEnd = prev.start + prev.size;
+      if (b.start < prevEnd) {
+        violations.push({
+          rule: 'I1',
+          at: b.start,
+          detail: `与上一块重叠：上一块到 ${prevEnd}，本块从 ${b.start} 开始`,
+        });
+      } else if (b.start > prevEnd) {
+        violations.push({
+          rule: 'I1',
+          at: prevEnd,
+          detail: `块之间有缝隙：[${prevEnd}, ${b.start}) 无人占用`,
+        });
+      }
+      // I3：相邻空闲块必须已合并
+      if (prev.state === 'free' && b.state === 'free') {
+        violations.push({ rule: 'I3', at: b.start, detail: '相邻的两个空闲块未合并' });
+      }
+    }
+
+    // I4：状态与 id 的对应关系
+    if (b.state === 'used') {
+      if (!Number.isInteger(b.id) || b.id <= 0) {
+        violations.push({ rule: 'I4', at: b.start, detail: `已分配块的 id 非法：${b.id}` });
+      }
+    } else if (b.state === 'free') {
+      if (b.id !== null) {
+        violations.push({ rule: 'I4', at: b.start, detail: `空闲块的 id 应为 null，实际是 ${b.id}` });
+      }
+    } else {
+      violations.push({ rule: 'I4', at: b.start, detail: `未知的块状态：${b.state}` });
+    }
+  }
+
+  // I1：末块收在 size
+  const last = blocks[blocks.length - 1];
+  const lastEnd = last.start + last.size;
+  if (lastEnd !== size) {
+    violations.push({ rule: 'I1', at: lastEnd, detail: `末块终点是 ${lastEnd}，应为 ${size}` });
+  }
+
+  // I2：块长之和等于容量，且已分配 + 空闲 = 容量
+  let sum = 0;
+  let usedTotal = 0;
+  let freeTotal = 0;
+  for (const b of blocks) {
+    if (!Number.isFinite(b.size)) continue;
+    sum += b.size;
+    if (b.state === 'used') usedTotal += b.size;
+    else if (b.state === 'free') freeTotal += b.size;
+  }
+  if (sum !== size) {
+    violations.push({ rule: 'I2', at: lastEnd, detail: `块长之和 ${sum} ≠ 总容量 ${size}` });
+  }
+  if (usedTotal + freeTotal !== size) {
+    violations.push({
+      rule: 'I2',
+      at: 0,
+      detail: `已分配 ${usedTotal} + 空闲 ${freeTotal} ≠ 总容量 ${size}`,
+    });
+  }
+
+  // I4：id 全局唯一
+  const seen = new Map();
+  for (const b of blocks) {
+    if (b.state !== 'used' || !Number.isInteger(b.id)) continue;
+    if (seen.has(b.id)) {
+      violations.push({
+        rule: 'I4',
+        at: b.start,
+        detail: `id ${b.id} 重复出现，上一次在 ${seen.get(b.id)}`,
+      });
+    } else {
+      seen.set(b.id, b.start);
+    }
+  }
+
+  violations.sort((a, b) => a.at - b.at);
+  return { ok: violations.length === 0, violations };
 }
