@@ -1,0 +1,13 @@
+{
+  "caseId": "merge-right",
+  "size": 60,
+  "desc": "释放第一块时，仅右邻空闲。",
+  "expect": "第 5 步仅向右合并为 [0, 40)，最大空闲块为 40。",
+  "ops": [
+    { "op": "alloc", "id": 1, "size": 20 },
+    { "op": "alloc", "id": 2, "size": 20 },
+    { "op": "alloc", "id": 3, "size": 20 },
+    { "op": "free", "id": 2 },
+    { "op": "free", "id": 1 }
+  ]
+}

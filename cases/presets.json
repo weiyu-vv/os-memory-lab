@@ -1,25 +1,46 @@
 {
-  "_note": "页面预置案例（负责人：成员四）。页面加载时读这个文件，把每组案例做成一个按钮。案例内容不要在这里重复定义，直接引用 cases/ 下的文件或用 caseId 对应。",
+  "_note": "caseId 对应同名案例文件，variantId 可选择该文件内的顺序变体。",
   "presets": [
     {
-      "caseId": "example-basic",
-      "label": "格式样例",
-      "hint": "两策略相同，用于确认页面渲染正常"
+      "caseId": "C1-fragment-fail",
+      "label": "外部碎片 · C1",
+      "hint": "观察第 8 步。首次适应的空闲总量足够，连续空间却放不下申请。"
     },
     {
-      "caseId": "C1-fragment-fail",
-      "label": "碎片导致失败",
-      "hint": "重点看失败那一步的 maxFreeBlock"
+      "caseId": "merge-left",
+      "label": "仅左侧合并",
+      "hint": "第 5 步仅向左合并为 [0, 40)，最大空闲块为 40。"
+    },
+    {
+      "caseId": "merge-right",
+      "label": "仅右侧合并",
+      "hint": "第 5 步仅向右合并为 [0, 40)，最大空闲块为 40。"
+    },
+    {
+      "caseId": "merge-both",
+      "label": "双侧合并",
+      "hint": "第 4 步左右同时合并，内存恢复为一块连续空闲区 [0, 60)。"
     },
     {
       "caseId": "C2-divergence",
-      "label": "策略分叉",
-      "hint": "两策略并排，从分叉点开始对比"
+      "label": "策略分叉 · C2",
+      "hint": "第 7 步布局出现差异，第 9 步仅首次适应能满足申请。"
     },
     {
       "caseId": "C3-order-sensitive",
-      "label": "顺序敏感",
-      "hint": "同一组操作换个顺序，结果不同"
+      "label": "释放顺序 · C3",
+      "hint": "留意第 9 步申请失败、第 11 步申请成功。切换到顺序变体做对照。"
+    },
+    {
+      "caseId": "C3-order-sensitive",
+      "variantId": "pooled",
+      "label": "释放顺序 · C3 变体",
+      "hint": "提前执行部分释放后，申请 #7 成功、申请 #8 失败。"
+    },
+    {
+      "caseId": "example-basic",
+      "label": "格式样例",
+      "hint": "第 4 步只存在一个合适的空闲块，两种策略的结果一致。"
     }
   ]
 }

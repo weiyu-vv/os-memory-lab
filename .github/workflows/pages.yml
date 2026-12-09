@@ -1,6 +1,6 @@
 name: Deploy demo page
 
-# 把 src/ui 发布为 GitHub Pages，推 main 即上线。
+# 把演示页面和所需的核心模块、案例一起发布到 GitHub Pages。
 # 首次使用：仓库 Settings → Pages → Source 选 "GitHub Actions"。
 # 公开仓库免费；私有仓库需要 Pro 才能用 Pages。
 
@@ -27,8 +27,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Assemble static demo
+        run: node src/ui/build.mjs "$RUNNER_TEMP/os-memory-site"
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: src/ui
+          path: ${{ runner.temp }}/os-memory-site
       - id: deployment
         uses: actions/deploy-pages@v4

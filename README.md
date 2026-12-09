@@ -18,17 +18,18 @@
 
 ## 快速开始
 
-页面是纯前端、零构建的静态站点，入口是 `src/ui/index.html`。
+页面使用浏览器原生模块。本地从仓库根目录启动静态服务器：
 
 ```bash
-# 方式一（推荐）：VS Code 里右键 src/ui/index.html → Open with Live Server
-# 方式二：Python 3
-python -m http.server 8000 --directory src/ui
-# 方式三：Node
-npx serve src/ui
+# Python 3
+python -m http.server 8000
 ```
 
-> **不要直接双击 `index.html`。** 页面用 ES module 加载 `src/core`，`file://` 协议下会被浏览器的 CORS 策略拦截，必须走 `http://`。
+访问 [本地演示](http://localhost:8000/src/ui/)。VS Code Live Server 也可以使用，工作区需打开仓库根目录，以便网页读取算法和案例。
+
+预置案例涵盖碎片失败、三种相邻合并以及 C2、C3 的对照实验。也可以输入 `alloc 编号 大小` 和 `free 编号` 自定义序列。导出文件保存截至当前步骤的两条轨迹和实现来源。
+
+GitHub Pages 工作流通过 `node src/ui/build.mjs <输出目录>` 将页面、核心模块和案例一起打包，发布后从演示网址根路径访问。
 
 检查案例格式与核心接口（需要 Node ≥ 18）：
 
@@ -58,7 +59,7 @@ node --test tests/         # 不变量与算法测试
 │  └─ ui/           演示页面
 ├─ tests/           不变量与算法测试（node:test）
 ├─ scripts/check.mjs
-└─ .github/         推 main 自动把 src/ui 发布到 GitHub Pages
+└─ .github/         推 main 后将静态演示发布到 GitHub Pages
 ```
 
 ## 五人分工
