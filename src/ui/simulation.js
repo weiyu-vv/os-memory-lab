@@ -73,8 +73,11 @@ function snapshot(engine, state, step, operation, result, before) {
   }
   if (ok && op === 'free') {
     const released = before.blocks.find((block) => block.id === id);
-    const merged = entry.blocks.find((block) => block.state === 'free' &&
-      block.start <= released.start && block.start + block.size >= released.start + released.size);
+    const releasedEnd = released.start + released.size;
+    // 只认「真的变大了」的空闲块：释放块自己也是空闲块，不排除会把自己当成合并结果
+    const merged = entry.blocks.find((block) => block.state === 'free'
+      && block.start <= released.start && block.start + block.size >= releasedEnd
+      && (block.start < released.start || block.start + block.size > releasedEnd));
     if (merged) {
       entry.merge = {
         left: merged.start < released.start,
