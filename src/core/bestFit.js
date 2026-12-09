@@ -12,5 +12,20 @@
  * @returns {number} 选中块的下标，没有合适块返回 -1
  */
 export function pickBestFit(blocks, request) {
-  throw new Error('TODO(成员二): pickBestFit 未实现');
+  if (!Number.isInteger(request) || request <= 0) return -1;
+
+  let bestIndex = -1;
+  for (let i = 0; i < blocks.length; i++) {
+    const candidate = blocks[i];
+    if (candidate.state !== 'free' || candidate.size < request) continue;
+
+    const best = blocks[bestIndex];
+    if (
+      bestIndex === -1 || candidate.size < best.size ||
+      (candidate.size === best.size && candidate.start < best.start)
+    ) {
+      bestIndex = i;
+    }
+  }
+  return bestIndex;
 }

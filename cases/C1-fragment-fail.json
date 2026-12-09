@@ -2,7 +2,16 @@
   "caseId": "C1-fragment-fail",
   "size": 100,
   "desc": "碎片导致失败：空闲总量足够，但没有一个空闲块装得下申请。",
-  "expect": "",
-  "note": "填写要求（成员二）：\n1. 用不超过 20 步构造出至少一次 alloc 失败，失败时 freeTotal >= 申请量，且 maxFreeBlock < 申请量。\n2. 失败之后紧跟一次能够成功的申请，用来证明失败没有破坏状态。\n3. 在 expect 里先写预测，跑完再补实测：失败的步数、当时的 freeTotal / maxFreeBlock / freeBlockCount。\n4. 这组序列必须在首次适应与最佳适应下都跑一遍，两者现象可以不同，但都要记录下来。",
-  "ops": []
+  "expect": "预计第 7 步首次分叉。第 8 步两种策略均有 45 单位空闲，预计 First Fit 的最大空闲块为 25，申请 35 因外部碎片失败，Best Fit 的最大空闲块为 40，申请成功。第 9 步两种策略均应成功申请 5。",
+  "ops": [
+    { "op": "alloc", "id": 1, "size": 40 },
+    { "op": "alloc", "id": 2, "size": 10 },
+    { "op": "alloc", "id": 3, "size": 25 },
+    { "op": "alloc", "id": 4, "size": 25 },
+    { "op": "free", "id": 1 },
+    { "op": "free", "id": 3 },
+    { "op": "alloc", "id": 5, "size": 20 },
+    { "op": "alloc", "id": 6, "size": 35 },
+    { "op": "alloc", "id": 7, "size": 5 }
+  ]
 }
