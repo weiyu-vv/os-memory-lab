@@ -1,67 +1,116 @@
 <!doctype html>
 <html lang="zh-CN">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>连续内存分配与碎片问题验证</title>
-    <style>
-      :root { color-scheme: light dark; }
-      body {
-        margin: 0 auto; padding: 2.5rem 1.5rem; max-width: 46rem;
-        font: 16px/1.75 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
-      }
-      h1 { font-size: 1.6rem; margin-bottom: .25rem; }
-      .sub { color: #666; margin-top: 0; }
-      code { background: #f2f2f2; padding: .1em .35em; border-radius: 3px; font-size: .92em; }
-      table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .95rem; }
-      th, td { border: 1px solid #ddd; padding: .45rem .6rem; text-align: left; vertical-align: top; }
-      th { background: #fafafa; font-weight: 600; }
-      .todo { background: #fff8e1; border-left: 4px solid #f0b400; padding: .8rem 1rem; margin: 1.4rem 0; }
-      footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #eee; color: #888; font-size: .85rem; }
-    </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0d141d">
+    <meta name="lab-build" content="本地预览">
+    <title>连续内存分配实验</title>
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./app.js"></script>
   </head>
   <body>
-    <h1>连续内存分配与碎片问题验证</h1>
-    <p class="sub">操作系统原理课内实践 · 题五</p>
-
-    <div class="todo">
-      <strong>这是占位页（负责人：成员四，D8 前替换）。</strong><br />
-      下一版要出现：带地址的内存布局、操作序列输入、单步 / 连续 / 重置、
-      首次适应与最佳适应并排对比、四个指标面板、失败原因诊断、预置案例按钮、导出轨迹 JSON。
-    </div>
-
-    <h2>已定的接口</h2>
-    <table>
-      <tr><th>文件</th><th>导出</th><th>负责人</th></tr>
-      <tr><td><code>src/core/model.js</code></td><td><code>createState</code> <code>cloneBlocks</code> <code>checkInvariants</code></td><td>成员一</td></tr>
-      <tr><td><code>src/core/allocator.js</code></td><td><code>alloc(state, size, id, strategy)</code></td><td>成员一</td></tr>
-      <tr><td><code>src/core/firstFit.js</code></td><td><code>pickFirstFit(blocks, request)</code></td><td>成员一</td></tr>
-      <tr><td><code>src/core/bestFit.js</code></td><td><code>pickBestFit(blocks, request)</code></td><td>成员二</td></tr>
-      <tr><td><code>src/core/freeArea.js</code></td><td><code>free(state, id)</code></td><td>成员三</td></tr>
-      <tr><td><code>src/core/metrics.js</code></td><td><code>metrics(state)</code></td><td>成员三</td></tr>
-      <tr><td><code>src/core/runner.js</code></td><td><code>runCase(caseObj, strategy)</code></td><td>全组共用</td></tr>
-    </table>
-
-    <h2>案例格式</h2>
-    <p>页面从 <code>cases/</code> 读取案例，格式见 <code>docs/spec.md</code> 第 9 节：</p>
-    <pre><code>{
-  "caseId": "C1-fragment-fail",
-  "size": 100,
-  "desc": "碎片导致失败",
-  "ops": [
-    { "op": "alloc", "id": 1, "size": 20 },
-    { "op": "free",  "id": 1 }
-  ]
-}</code></pre>
-
-    <p>
-      本地运行请走 <code>http://</code>（VS Code Live Server 或
-      <code>python -m http.server 8000 --directory src/ui</code>），
-      直接双击本文件时 ES module 会被浏览器拦截。
-    </p>
-
-    <footer>
-      版本 v0.1.0 · 已部署到 <code>https://weiyu-vv.github.io/os-memory-lab/</code> · 见 <code>README.md</code> 与 <code>docs/spec.md</code>
-    </footer>
+    <header class="topbar">
+      <div class="shell topbar-content">
+        <span class="brand">
+          <span class="brand-icon" aria-hidden="true"></span> 内存分配实验
+        </span>
+        <span class="course">操作系统原理 / 题目五</span>
+      </div>
+    </header>
+    <main class="shell">
+      <header class="intro">
+        <h1>连续内存分配与碎片</h1>
+        <p>让两种分配策略运行相同序列，逐步观察内存布局如何变化。</p>
+      </header>
+      <noscript><p class="notice" role="alert">请启用 JavaScript 以运行模拟。</p></noscript>
+      <p id="startup-error" class="notice error" role="alert" hidden></p>
+      <div class="workspace">
+        <aside class="sidebar">
+          <section class="card editor" aria-labelledby="editor-title">
+            <h2 id="editor-title">实验输入</h2>
+            <label for="preset">预置案例</label>
+            <select id="preset" disabled></select>
+            <p id="preset-hint" class="hint"></p>
+            <form id="editor">
+              <label for="capacity">内存容量 <span class="unit">单位</span></label>
+              <input id="capacity" type="number" min="1" max="9007199254740991" step="1" required disabled>
+              <label for="operations">操作序列 <span class="unit">最多 20 步</span></label>
+              <textarea id="operations" rows="9" spellcheck="false" aria-describedby="syntax" disabled></textarea>
+              <p class="hint syntax" id="syntax"><code>alloc 编号 大小</code><br><code>free 编号</code></p>
+              <button class="secondary apply" id="apply" type="submit" disabled>应用输入</button>
+              <p id="editor-status" class="hint" role="status"></p>
+            </form>
+          </section>
+        </aside>
+        <div class="results">
+          <section class="card controls" aria-label="回放控制">
+            <div class="control-top">
+              <span class="step-counter" id="step-counter" aria-live="polite">正在加载</span>
+              <label class="mode-label">策略视图
+                <select id="mode" disabled>
+                  <option value="compare">并排对比</option>
+                  <option value="first">首次适应</option>
+                  <option value="best">最佳适应</option>
+                </select>
+              </label>
+            </div>
+            <div class="control-buttons">
+              <button class="primary" id="next" type="button" disabled>单步执行 <span aria-hidden="true">→</span></button>
+              <button class="secondary" id="play" type="button" disabled>连续播放</button>
+              <button class="secondary" id="reset" type="button" disabled>重置</button>
+              <button class="secondary export" id="export" type="button" disabled>导出 JSON</button>
+            </div>
+          </section>
+          <p id="run-error" class="notice error" role="alert" hidden></p>
+          <section aria-labelledby="layout-title">
+            <div class="section-head">
+              <h2 id="layout-title">内存布局</h2>
+              <div class="legend"><span class="swatch free"></span>空闲<span class="swatch used"></span>已分配</div>
+            </div>
+            <p id="current-operation" class="current-operation"></p>
+            <div id="panels" class="comparison">
+              <article class="card strategy" id="first-panel">
+                <header class="strategy-head">
+                  <span class="strategy-code">FF</span>
+                  <div><h3>首次适应</h3><p>从低地址找第一个合适的空闲块</p></div>
+                </header>
+                <div class="memory-view"></div>
+                <dl class="metrics"></dl>
+                <p class="outcome"></p>
+                <details class="block-details"><summary>地址明细</summary><ul></ul></details>
+              </article>
+              <article class="card strategy" id="best-panel">
+                <header class="strategy-head">
+                  <span class="strategy-code">BF</span>
+                  <div><h3>最佳适应</h3><p>选最小的合适空闲块，同长取低地址</p></div>
+                </header>
+                <div class="memory-view"></div>
+                <dl class="metrics"></dl>
+                <p class="outcome"></p>
+                <details class="block-details"><summary>地址明细</summary><ul></ul></details>
+              </article>
+            </div>
+            <p id="difference" class="notice difference" aria-live="polite"></p>
+          </section>
+          <section class="card history" aria-labelledby="history-title">
+            <div class="section-head">
+              <h2 id="history-title">操作轨迹</h2>
+              <span class="hint">点击步骤回看布局</span>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th scope="col">步</th><th scope="col">操作</th><th scope="col">首次适应</th><th scope="col">最佳适应</th></tr></thead>
+                <tbody id="trace"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+      <footer>
+        <span id="source"></span>
+        <span id="version"></span>
+      </footer>
+    </main>
   </body>
 </html>

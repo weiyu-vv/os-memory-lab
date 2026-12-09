@@ -1,0 +1,12 @@
+{
+  "caseId": "merge-both",
+  "size": 60,
+  "desc": "释放中间占用块时，两侧都空闲。",
+  "expect": "第 4 步左右同时合并，内存恢复为一块连续空闲区 [0, 60)。",
+  "ops": [
+    { "op": "alloc", "id": 2, "size": 20 },
+    { "op": "alloc", "id": 1, "size": 20 },
+    { "op": "free", "id": 2 },
+    { "op": "free", "id": 1 }
+  ]
+}
