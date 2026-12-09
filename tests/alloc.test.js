@@ -2,7 +2,7 @@
  * 首次适应与申请流程测试（负责人：成员一 田小川）
  * 规范：docs/spec.md 第 3.1、4、5 节
  *
- * 只测 strategy='first'：pickBestFit 由成员二实现，D6 合并前调用会抛 TODO。
+ * 覆盖 strategy='first' 与 'best'：两者共用校验与切分，只有选块规则不同。
  * 每个用例都断言失败不改变状态——这是题面硬要求，也是本题的核心约束。
  */
 import test from 'node:test';
@@ -106,7 +106,49 @@ test('连续 5 次申请后不变量始终成立', () => {
   }
 });
 
-test.skip('最佳适应：等成员二实现 pickBestFit 后打开（D6）', () => {
-  const r = alloc(createState(64), 8, 1, 'best');
+test('最佳适应：两块空闲都够时选更小的那块，不用低地址的大块', () => {
+  const s = {
+    size: 64,
+    blocks: [
+      { id: 1, start: 0, size: 10, state: 'used' },
+      { id: null, start: 10, size: 30, state: 'free' },
+      { id: 2, start: 40, size: 8, state: 'used' },
+      { id: null, start: 48, size: 16, state: 'free' },
+    ],
+  };
+  const r = alloc(s, 12, 3, 'best');
   assert.equal(r.ok, true);
+  // 30 与 16 都够 12；最佳适应必须用 16 那块（地址 48），从低地址切出 12+4
+  assert.deepEqual(r.state.blocks, [
+    { id: 1, start: 0, size: 10, state: 'used' },
+    { id: null, start: 10, size: 30, state: 'free' },
+    { id: 2, start: 40, size: 8, state: 'used' },
+    { id: 3, start: 48, size: 12, state: 'used' },
+    { id: null, start: 60, size: 4, state: 'free' },
+  ]);
+  assert.equal(checkInvariants(r.state).ok, true);
+});
+
+test('同一状态下首次适应与最佳适应选不同的块', () => {
+  const s = {
+    size: 64,
+    blocks: [
+      { id: 1, start: 0, size: 10, state: 'used' },
+      { id: null, start: 10, size: 30, state: 'free' },
+      { id: 2, start: 40, size: 8, state: 'used' },
+      { id: null, start: 48, size: 16, state: 'free' },
+    ],
+  };
+  const first = alloc(s, 12, 3, 'first');
+  const best = alloc(s, 12, 3, 'best');
+  // 首次适应取低地址的 30 块 → 新块起点 10；最佳适应取 16 块 → 起点 48
+  assert.equal(first.state.blocks[1].start, 10);
+  assert.equal(first.state.blocks[1].id, 3);
+  assert.equal(best.state.blocks[3].start, 48);
+  assert.equal(best.state.blocks[3].id, 3);
+  assert.equal(first.state.blocks.length, 5);
+  assert.equal(best.state.blocks.length, 5);
+  // 两者剩余最大空闲块不同：首次适应留 18，最佳适应留 30
+  assert.equal(Math.max(...first.state.blocks.filter(b => b.state === 'free').map(b => b.size)), 18);
+  assert.equal(Math.max(...best.state.blocks.filter(b => b.state === 'free').map(b => b.size)), 30);
 });
