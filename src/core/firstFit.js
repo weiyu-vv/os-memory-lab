@@ -11,5 +11,9 @@
  * @returns {number}
  */
 export function pickFirstFit(blocks, request) {
-  throw new Error('TODO(成员一): pickFirstFit 未实现');
+  for (let i = 0; i < blocks.length; i += 1) {
+    const b = blocks[i];
+    if (b.state === 'free' && b.size >= request) return i;
+  }
+  return -1;
 }
