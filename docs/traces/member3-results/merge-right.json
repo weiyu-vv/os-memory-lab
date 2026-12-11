@@ -1,0 +1,209 @@
+{
+  "caseId": "merge-right",
+  "strategy": "first",
+  "trace": [
+    {
+      "step": 0,
+      "op": "init",
+      "id": null,
+      "size": null,
+      "ok": true,
+      "reason": null,
+      "blockId": null,
+      "blocks": [
+        {
+          "id": null,
+          "start": 0,
+          "size": 60,
+          "state": "free"
+        }
+      ],
+      "metrics": {
+        "freeTotal": 60,
+        "maxFreeBlock": 60,
+        "freeBlockCount": 1,
+        "usedTotal": 0
+      }
+    },
+    {
+      "step": 1,
+      "op": "alloc",
+      "id": 1,
+      "size": 20,
+      "ok": true,
+      "reason": null,
+      "blockId": 1,
+      "blocks": [
+        {
+          "id": 1,
+          "start": 0,
+          "size": 20,
+          "state": "used"
+        },
+        {
+          "id": null,
+          "start": 20,
+          "size": 40,
+          "state": "free"
+        }
+      ],
+      "metrics": {
+        "freeTotal": 40,
+        "maxFreeBlock": 40,
+        "freeBlockCount": 1,
+        "usedTotal": 20
+      }
+    },
+    {
+      "step": 2,
+      "op": "alloc",
+      "id": 2,
+      "size": 20,
+      "ok": true,
+      "reason": null,
+      "blockId": 2,
+      "blocks": [
+        {
+          "id": 1,
+          "start": 0,
+          "size": 20,
+          "state": "used"
+        },
+        {
+          "id": 2,
+          "start": 20,
+          "size": 20,
+          "state": "used"
+        },
+        {
+          "id": null,
+          "start": 40,
+          "size": 20,
+          "state": "free"
+        }
+      ],
+      "metrics": {
+        "freeTotal": 20,
+        "maxFreeBlock": 20,
+        "freeBlockCount": 1,
+        "usedTotal": 40
+      }
+    },
+    {
+      "step": 3,
+      "op": "alloc",
+      "id": 3,
+      "size": 20,
+      "ok": true,
+      "reason": null,
+      "blockId": 3,
+      "blocks": [
+        {
+          "id": 1,
+          "start": 0,
+          "size": 20,
+          "state": "used"
+        },
+        {
+          "id": 2,
+          "start": 20,
+          "size": 20,
+          "state": "used"
+        },
+        {
+          "id": 3,
+          "start": 40,
+          "size": 20,
+          "state": "used"
+        }
+      ],
+      "metrics": {
+        "freeTotal": 0,
+        "maxFreeBlock": 0,
+        "freeBlockCount": 0,
+        "usedTotal": 60
+      }
+    },
+    {
+      "step": 4,
+      "op": "free",
+      "id": 2,
+      "size": null,
+      "ok": true,
+      "reason": null,
+      "blockId": null,
+      "blocks": [
+        {
+          "id": 1,
+          "start": 0,
+          "size": 20,
+          "state": "used"
+        },
+        {
+          "id": null,
+          "start": 20,
+          "size": 20,
+          "state": "free"
+        },
+        {
+          "id": 3,
+          "start": 40,
+          "size": 20,
+          "state": "used"
+        }
+      ],
+      "metrics": {
+        "freeTotal": 20,
+        "maxFreeBlock": 20,
+        "freeBlockCount": 1,
+        "usedTotal": 40
+      }
+    },
+    {
+      "step": 5,
+      "op": "free",
+      "id": 1,
+      "size": null,
+      "ok": true,
+      "reason": null,
+      "blockId": null,
+      "blocks": [
+        {
+          "id": null,
+          "start": 0,
+          "size": 40,
+          "state": "free"
+        },
+        {
+          "id": 3,
+          "start": 40,
+          "size": 20,
+          "state": "used"
+        }
+      ],
+      "metrics": {
+        "freeTotal": 40,
+        "maxFreeBlock": 40,
+        "freeBlockCount": 1,
+        "usedTotal": 20
+      }
+    }
+  ],
+  "final": {
+    "size": 60,
+    "blocks": [
+      {
+        "id": null,
+        "start": 0,
+        "size": 40,
+        "state": "free"
+      },
+      {
+        "id": 3,
+        "start": 40,
+        "size": 20,
+        "state": "used"
+      }
+    ]
+  }
+}
