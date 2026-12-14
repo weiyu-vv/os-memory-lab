@@ -2,32 +2,17 @@ import { alloc } from '../core/allocator.js';
 import { free } from '../core/freeArea.js';
 import { metrics } from '../core/metrics.js';
 import { checkInvariants, cloneBlocks, createState } from '../core/model.js';
-import { free as referenceFree } from '../reference/freeArea.js';
-import { metrics as referenceMetrics } from '../reference/metrics.js';
 
 export const strategies = ['first', 'best'];
 export const maxSteps = 20;
 
-// Only substitute the known placeholders. Surface errors in implemented modules.
-function selectImplementation(name, implementation, reference, probe) {
-  try {
-    probe(implementation);
-    return { run: implementation, source: 'core' };
-  } catch (error) {
-    if (!error.message?.startsWith(`TODO(成员三): ${name} 未实现`)) throw error;
-    return { run: reference, source: 'reference' };
-  }
-}
-
+// 成员三的 free 与 metrics 已并入 src/core，页面只走正式实现，
+// 不再保留 src/reference 的回退分支（见 docs/spec.md 第 8 节）。
 export function createEngine() {
-  const released = selectImplementation('free', free, referenceFree, (run) =>
-    run(alloc(createState(2), 1, 1).state, 1));
-  const measured = selectImplementation('metrics', metrics, referenceMetrics, (run) =>
-    run(createState(1)));
   return {
-    free: released.run,
-    metrics: measured.run,
-    sources: { allocator: 'core', free: released.source, metrics: measured.source },
+    free,
+    metrics,
+    sources: { allocator: 'core', free: 'core', metrics: 'core' },
   };
 }
 

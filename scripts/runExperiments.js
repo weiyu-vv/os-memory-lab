@@ -2,11 +2,10 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { pathToFileURL } from 'node:url';
-import { cloneBlocks } from '../src/core/model.js';
-import { alloc } from '../src/reference/allocator.js';
-import { free } from '../src/reference/freeArea.js';
-import { metrics } from '../src/reference/metrics.js';
-import { checkInvariants, createState } from '../src/reference/model.js';
+import { checkInvariants, cloneBlocks, createState } from '../src/core/model.js';
+import { alloc } from '../src/core/allocator.js';
+import { free } from '../src/core/freeArea.js';
+import { metrics } from '../src/core/metrics.js';
 
 const caseIds = ['C1-fragment-fail', 'C2-divergence', 'C3-order-sensitive'];
 const outputDir = new URL('../docs/traces/member2-results/', import.meta.url);

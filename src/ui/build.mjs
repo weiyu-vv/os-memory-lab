@@ -15,7 +15,6 @@ const html = (await readFile(new URL('index.html', import.meta.url), 'utf8'))
 await mkdir(ui, { recursive: true });
 await Promise.all([
   cp(new URL('src/core/', root), join(output, 'src', 'core'), { recursive: true }),
-  cp(new URL('src/reference/', root), join(output, 'src', 'reference'), { recursive: true }),
   cp(new URL('cases/', root), join(output, 'cases'), { recursive: true }),
   ...['style.css', 'app.js', 'simulation.js'].map((file) =>
     copyFile(new URL(file, import.meta.url), join(ui, file))),
