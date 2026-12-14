@@ -13,7 +13,7 @@
 | 成员 | 田小川（一）、李军良（二）、张雨轩（三）、商铮文（四）、季俊杰（五） |
 | 仓库地址 | https://github.com/weiyu-vv/os-memory-lab |
 | 演示网址 | https://weiyu-vv.github.io/os-memory-lab/ |
-| 当前版本 | `v0.1.0`（仓库初始化，接口未实现） |
+| 当前版本 | `v1.0.0`（五个核心模块全部实现，90 个用例通过） |
 | 提交 commit | 提交时用 `git rev-parse HEAD` 填入提交说明 |
 
 ## 快速开始
